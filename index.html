@@ -658,8 +658,8 @@ html{scroll-behavior:smooth}
       <div class="sec-head">
         <p class="label">Made to order &middot; Every morning</p>
         <h2 class="display">Breakfast</h2>
-        <p>Off the grill, not out of a warmer. Served from 6:00 AM, which is early enough for the people who are
-          actually up at 6:00 AM.</p>
+        <p>Off the grill, not out of a warmer. Served from as early as 5:00 AM, which is early enough for the people who are
+          actually up at 5:00 AM.</p>
         <p id="breakfast-where" style="margin-top:.8rem"></p>
       </div>
       <div class="menu-grid" id="menu"></div>
@@ -886,7 +886,7 @@ html{scroll-behavior:smooth}
    "phone": "(936) 308-4550",
    "open24": true,
    "breakfast": true,
-   "breakfastHours": "6:00 AM &ndash; 11:00 AM",
+   "breakfastHours": "5:00 AM &ndash; 11:00 AM, Mon&ndash;Sat",
    "lunchHours": "11:00 AM &ndash; 2:00 PM",
    "fuels": [
     "ne90",
@@ -922,7 +922,7 @@ html{scroll-behavior:smooth}
    "h1": "Truck Stop &amp; Travel Center in Livingston",
    "mapsPlaceId": "ChIJt2SYu-KFOIYRgO5q75J1jnY",
    "driver": {"parking": 38, "dieselLanes": 5, "showers": 2, "def": "Bulk DEF at every diesel pump"},
-   "faq": [["Do you have truck parking?", "Yes. 38 truck parking spaces, open 24 hours."], ["How much is a shower?", "We have 2 showers. Showers are $10, or free with a diesel fill-up of 100 gallons or more."], ["Which fleet cards do you take?", "Comdata, EFS, WEX, Fleet One, TCH and Voyager, plus major credit and debit cards."], ["How many diesel lanes do you have, and is there DEF at the pump?", "5 high-flow diesel lanes, with bulk DEF at every diesel pump."], ["Do you sell ethanol-free gas?", "Yes. Non-ethanol 90, popular with Lake Livingston boaters and for mowers, ATVs and classic cars."], ["What food is inside?", "Tacos by Bo serves breakfast tacos (6&ndash;11 AM) and lunch (11 AM&ndash;2 PM), Monday through Saturday. Buffalo Wild Wings GO and Bo&rsquo;s Coffee are inside too."], ["Are you open 24 hours?", "Yes, 24 hours a day, 7 days a week."]],
+   "faq": [["Do you have truck parking?", "Yes. 38 truck parking spaces, open 24 hours."], ["How much is a shower?", "We have 2 showers. Showers are $10, or free with a diesel fill-up of 100 gallons or more."], ["Which fleet cards do you take?", "Comdata, EFS, WEX, Fleet One, TCH and Voyager, plus major credit and debit cards."], ["How many diesel lanes do you have, and is there DEF at the pump?", "5 high-flow diesel lanes, with bulk DEF at every diesel pump."], ["Do you sell ethanol-free gas?", "Yes. Non-ethanol 90, popular with Lake Livingston boaters and for mowers, ATVs and classic cars."], ["What food is inside?", "Tacos by Bo serves breakfast tacos (5&ndash;11 AM) and lunch (11 AM&ndash;2 PM), Monday through Saturday. Buffalo Wild Wings GO and Bo&rsquo;s Coffee are inside too."], ["Are you open 24 hours?", "Yes, 24 hours a day, 7 days a week."]],
    "size": "9,100 sq ft",
    "tenants": [
     {
@@ -1507,7 +1507,7 @@ bStores.forEach(st => {
 });
 const joinNames = n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0];
 document.getElementById("breakfast-where").innerHTML = Object.keys(bGroups)
-  .map(h => "<strong>" + joinNames(bGroups[h]) + ":</strong> " + h + " daily.")
+  .map(h => "<strong>" + joinNames(bGroups[h]) + ":</strong> " + h + (/Mon|Sat|Sun/.test(h) ? "." : " daily."))
   .join("<br>");
 
 /* The header stays out of the way while Bo has the screen to himself, then
