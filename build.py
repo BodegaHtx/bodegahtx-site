@@ -176,7 +176,10 @@ def location_page(store, data, css):
         g = fc[k]
         cls = f' class="k-{g["kind"]}"' if g.get("kind") else ""
         oct_ = (" " + g["octane"]) if g["octane"] != "\u2014" else ""
-        return "<li" + cls + ">" + g["name"] + oct_ + "</li>"
+        label = g["name"] + oct_
+        if k == NE_KEY:
+            label = f'<a href="/{NE_SLUG}/">{label}</a>'
+        return "<li" + cls + ">" + label + "</li>"
     fuels = "".join(fuel_li(k) for k in store.get("fuels", []) if k in fc)
     tags = "".join(f"<li>{t}</li>" for t in store.get("tags", []))
     amen = "".join(f'<li class="amen">{a}</li>' for a in store.get("amenities", []))
@@ -291,6 +294,131 @@ def location_page(store, data, css):
     return head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}") + body + "\n</body>\n</html>\n"
 
 
+NE_KEY  = "ne90"              # fuelCatalog key for ethanol-free gas
+NE_SLUG = "ethanol-free-gas"  # its landing page: /ethanol-free-gas/
+
+def ne_stores(data):
+    """Open stores that sell ethanol-free gas. The landing page lists exactly these."""
+    return [s for s in data["openStores"] if NE_KEY in s.get("fuels", [])]
+
+def ethanol_page(data, css):
+    """Landing page for 'ethanol free gas near me' searches.
+
+    Built from the store data, so adding ne90 to a store's fuels puts it on
+    this page (and in its title) with no other edits."""
+    g = data["fuelCatalog"][NE_KEY]
+    octane = g["octane"]
+    stores = ne_stores(data)
+    towns = list(dict.fromkeys(f"{s['locality']}, {s['region']}" for s in stores))
+    where = " &amp; ".join(towns)
+    where_plain = clean(where)
+    canonical = f"{ORIGIN}/{NE_SLUG}/"
+    title = f"Ethanol-Free Gas in {where_plain} — Non-Ethanol {octane} | {BRAND}"
+    first = stores[0]
+    desc = (f"Ethanol-free (non-ethanol) {octane}-octane gas at {BRAND} #{first['num']}, "
+            f"{first['street']}, {first['locality']}, {first['region']}"
+            + (", open 24 hours" if first.get("open24") else "")
+            + ". For boats, mowers, ATVs, generators and classic cars.")
+    if len(stores) > 1:
+        desc = (f"Ethanol-free (non-ethanol) {octane}-octane gas at {len(stores)} {BRAND} stores in "
+                f"{where_plain}. For boats, mowers, ATVs, generators and classic cars.")
+
+    def hours_line(s):
+        return "Open 24 hours" if s.get("open24") else clean(hours_text(s).replace("<br>", "; "))
+
+    cards = []
+    for s in stores:
+        city = f"{s['locality']}, {s['region']}"
+        addr_q = re.sub(r"\s+", "+", f"{s['street']}, {city} {s['postal']}")
+        maps = "https://www.google.com/maps/search/?api=1&query=" + addr_q
+        tel = re.sub(r"[^0-9]", "", s.get("phone", ""))
+        phone = f'<br><a href="tel:{tel}">{s["phone"]}</a>' if s.get("phone") else ""
+        cards.append(
+            f'<div class="tenant"><h3>{BRAND} #{s["num"]} &middot; {s["locality"]}</h3>'
+            f'<p>{s["street"]}<br>{city} {s["postal"]}<br>{hours_line(s)}{phone}</p>'
+            f'<p class="cta-row" style="margin-top:.8rem">'
+            f'<a class="btn btn-primary" href="{maps}" target="_blank" rel="noopener">Get directions</a>'
+            f'<a class="btn btn-ghost" href="/{s["slug"]}/">Store page</a></p></div>')
+
+    # The store's own photo of the ethanol-free pump sign, if it has one.
+    pump = next((p for s in stores for p in s.get("photos", []) if "ethanol" in p["alt"].lower()), None)
+    photo_html = (
+        f'<section class="shot shot-lead"><figure><img src="/assets/photos/{pump["f"]}.jpg" '
+        f'srcset="/assets/photos/{pump["f"]}-800.jpg 800w, /assets/photos/{pump["f"]}.jpg 1400w" '
+        f'sizes="100vw" width="1400" height="787" alt="{html.escape(pump["alt"], quote=True)}" decoding="async">'
+        f'</figure></section>') if pump else ""
+
+    uses = ["Boats &amp; personal watercraft", "Mowers, trimmers &amp; chainsaws", "ATVs &amp; dirt bikes",
+            "Generators", "Classic &amp; collector cars", "Anything that sits for a season"]
+    uses_html = "".join(f"<li>{u}</li>" for u in uses)
+
+    others = [s for s in data["openStores"] if s not in stores]
+    only = (f"Right now ethanol-free gas is sold at {BRAND} #"
+            + ", #".join(s["num"] for s in stores)
+            + (f" only. Our other stores ({', '.join('#' + s['num'] for s in others)}) sell regular "
+               f"unleaded, which can contain up to 10% ethanol." if others else "."))
+    faq = [
+        (f"Where can I buy ethanol-free gas in {where_plain}?",
+         " ".join(f"{BRAND} #{s['num']}, {s['street']}, {s['locality']}, {s['region']} {s['postal']} "
+                  f"({hours_line(s).lower()})." for s in stores)),
+        ("What octane is your ethanol-free gas?", f"{octane} octane, with no ethanol blended in."),
+        ("Why use ethanol-free gas?",
+         "Ethanol attracts water. In fuel that sits in a boat tank, a mower or a generator, that water can "
+         "separate out and cause hard starts and gummed-up carburetors. Ethanol-free gas stores better, which is "
+         "why boat and small-engine owners look for it."),
+        ("Can I use it in my everyday car?",
+         f"Yes. Any gasoline car that runs on regular can run on non-ethanol {octane}."),
+        ("Do all Bodega stores sell it?", only),
+    ]
+    if all(s.get("open24") for s in stores):
+        faq.insert(1, ("Is it open 24 hours?", "Yes, 24 hours a day, 7 days a week."))
+
+    schema = ('<script type="application/ld+json">' + json.dumps({
+        "@context": "https://schema.org", "@type": "WebPage", "@id": canonical, "url": canonical,
+        "name": clean(title), "description": desc,
+        "about": [{"@id": f"{ORIGIN}/{s['slug']}/#store"} for s in stores],
+    }) + '</script><script type="application/ld+json">' + json.dumps({
+        "@context": "https://schema.org", "@type": "FAQPage",
+        "mainEntity": [{"@type": "Question", "name": clean(q),
+                        "acceptedAnswer": {"@type": "Answer", "text": clean(a)}} for q, a in faq],
+    }) + '</script>')
+    faq_html = "".join(f"<dt>{q}</dt><dd>{a}</dd>" for q, a in faq)
+
+    body = f'''<div class="topbar"><header class="site-head"><div class="wrap head-in">
+<a href="/" aria-label="Bodega home"><img src="/assets/lockup.png" alt="Bodega" width="172" height="60"></a>
+<nav class="nav"><a href="/#fuel">Fuel</a><a href="/#breakfast">Breakfast</a><a href="/#locations">All locations</a></nav>
+</div></header><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+
+<main><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
+<p class="label">Non-ethanol {octane} &middot; {where}</p>
+<h1 class="shout" style="font-size:var(--step-3)">Ethanol-free gas in {" &amp; ".join(dict.fromkeys(s["locality"] for s in stores))}</h1>
+<p class="lede">Non-ethanol {octane} at the pump{", 24 hours a day," if all(s.get("open24") for s in stores) else ""} at {BRAND} #{", #".join(s["num"] for s in stores)}. It&rsquo;s the fill-up boaters, mower crews and classic-car owners plan their trip around.</p>
+</div></section>
+
+{photo_html}
+
+<section class="sec"><div class="wrap">
+<h2 class="display" style="font-size:var(--step-2);margin-bottom:1rem">Where to get it</h2>
+<div class="tenants">{"".join(cards)}</div>
+
+<h2 class="display" style="font-size:var(--step-2);margin:2.2rem 0 1rem">Made for</h2>
+<ul class="chips">{uses_html}</ul>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap">
+<h2 class="display" style="font-size:var(--step-2);margin-bottom:1rem">Ethanol-free questions</h2>
+<dl class="faq">{faq_html}</dl></div></section></main>
+
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<footer class="site-foot"><div class="wrap">
+<p><a href="/">&larr; All {BRAND} locations</a></p>
+<p>{BRAND} Foods LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+</div></footer>'''
+    page_css = (".faq{margin:0;max-width:70ch}.faq dt{font-weight:700;margin-top:1.1rem}"
+                ".faq dd{margin:.25rem 0 0;line-height:1.55}")
+    return head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}") + body + "\n</body>\n</html>\n"
+
+
 def llms_txt(data):
     """Plain-language summary at /llms.txt so AI assistants get the facts right.
     Built from the same store data as the pages, so it never drifts."""
@@ -319,6 +447,9 @@ def llms_txt(data):
            "Known for clean restrooms, made-to-order breakfast tacos (Tacos by Bo) and Bo's Coffee, "
            "with two 24-hour truck stops on US-59 in Livingston.", "",
            "## Stores"] + [line(s) for s in stores] + [
+           "", "## Ethanol-free gas",
+           f"- [Ethanol-free gas]({ORIGIN}/{NE_SLUG}/): non-ethanol {fc[NE_KEY]['octane']} is sold only at "
+           + ", ".join(f"{BRAND} #{s['num']} ({s['locality']})" for s in ne_stores(data)) + "."] + [
            "", "## Contact", "- Admin@bodegahtx.com", ""]
     return "\n".join(out)
 
@@ -459,7 +590,12 @@ def build() -> Path:
     (DIST / "privacy").mkdir()
     (DIST / "privacy" / "index.html").write_text(privacy_page(css), encoding="utf-8")
 
-    urls = [ORIGIN + "/"] + [f"{ORIGIN}/{s['slug']}/" for s in stores] + [ORIGIN + "/privacy/"]
+    if ne_stores(data):
+        (DIST / NE_SLUG).mkdir()
+        (DIST / NE_SLUG / "index.html").write_text(ethanol_page(data, css), encoding="utf-8")
+
+    urls = ([ORIGIN + "/"] + [f"{ORIGIN}/{s['slug']}/" for s in stores]
+            + ([f"{ORIGIN}/{NE_SLUG}/"] if ne_stores(data) else []) + [ORIGIN + "/privacy/"])
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
