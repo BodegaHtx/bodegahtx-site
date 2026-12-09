@@ -19,9 +19,14 @@ far more readily than a page about six Texas towns.
 
     python3 build.py            build dist/
     python3 build.py --serve    build, then serve dist/ on :8000
+    python3 build.py --drafts   also build draft guides (posts/*.md with draft: true)
+
+Guides (/guides/<slug>/) come from posts/*.md; see posts.py.
 """
 import html, json, re, shutil, sys
 from pathlib import Path
+
+import posts as guides
 
 ROOT   = Path(__file__).resolve().parent
 SRC    = ROOT / "index.html"
@@ -571,6 +576,9 @@ def build() -> Path:
     loc_links = "".join(
         f'<li><a href="/{st["slug"]}/">{BRAND} #{st["num"]} &mdash; '
         f'{st["locality"]}, {st["region"]}</a></li>' for st in stores)
+    post_list = guides.load_posts(ROOT, include_drafts="--drafts" in sys.argv)
+    if post_list:
+        loc_links += f'<li><a href="/{guides.GUIDES}/">{BRAND} guides</a></li>'
     footer_nav = (
         '<nav class="foot-locs" aria-label="All locations"><h2>All locations</h2>'
         f'<ul>{loc_links}</ul></nav>')
@@ -596,6 +604,7 @@ def build() -> Path:
 
     urls = ([ORIGIN + "/"] + [f"{ORIGIN}/{s['slug']}/" for s in stores]
             + ([f"{ORIGIN}/{NE_SLUG}/"] if ne_stores(data) else []) + [ORIGIN + "/privacy/"])
+    urls += guides.write(DIST, post_list, data, css, head, ORIGIN, BRAND, "Admin@bodegahtx.com")
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
