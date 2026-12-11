@@ -1,9 +1,9 @@
 {
  "updated": "2026-12-10",
  "stores": [
-  {"store": "1", "regular": 2.84, "midgrade": 3.44, "premium": 3.94, "diesel": 4.59, "truck_diesel": 4.59, "regular_cash": 2.74, "midgrade_cash": 3.34, "premium_cash": 3.84, "diesel_cash": 4.59, "truck_diesel_cash": 4.59, "updated": "2026-12-10", "confirmed": "2026-12-10T22:42"},
-  {"store": "2", "regular": 2.99, "midgrade": 3.60, "premium": 3.89, "diesel": 4.79, "regular_cash": 2.89, "midgrade_cash": 3.59, "premium_cash": 3.89, "diesel_cash": 4.69, "updated": "2026-12-10", "confirmed": "2026-12-10T22:42"},
-  {"store": "7", "regular": 2.99, "midgrade": 3.49, "premium": 3.99, "diesel": 4.59, "regular_cash": 2.89, "midgrade_cash": 3.49, "premium_cash": 3.99, "diesel_cash": 4.59, "updated": "2026-12-07", "confirmed": "2026-12-10T22:42"},
-  {"store": "10", "regular": 2.89, "midgrade": 3.09, "premium": 3.39, "regular_cash": 2.79, "midgrade_cash": 2.99, "premium_cash": 3.24, "updated": "2026-12-06", "confirmed": "2026-12-10T22:42"}
+  {"store": "1", "regular": 2.84, "midgrade": 3.44, "premium": 3.94, "diesel": 4.59, "truck_diesel": 4.59, "regular_cash": 2.74, "midgrade_cash": 3.34, "premium_cash": 3.84, "diesel_cash": 4.59, "truck_diesel_cash": 4.59, "updated": "2026-12-10", "confirmed": "2026-12-10T23:42"},
+  {"store": "2", "regular": 2.99, "midgrade": 3.60, "premium": 3.89, "diesel": 4.79, "regular_cash": 2.89, "midgrade_cash": 3.59, "premium_cash": 3.89, "diesel_cash": 4.69, "updated": "2026-12-10", "confirmed": "2026-12-10T23:42"},
+  {"store": "7", "regular": 2.99, "midgrade": 3.49, "premium": 3.99, "diesel": 4.59, "regular_cash": 2.89, "midgrade_cash": 3.49, "premium_cash": 3.99, "diesel_cash": 4.59, "updated": "2026-12-07", "confirmed": "2026-12-10T23:42"},
+  {"store": "10", "regular": 2.89, "midgrade": 3.09, "premium": 3.39, "regular_cash": 2.79, "midgrade_cash": 2.99, "premium_cash": 3.24, "updated": "2026-12-06", "confirmed": "2026-12-10T23:42"}
  ]
 }
