@@ -169,3 +169,51 @@ def fill_home(body, data):
             raise SystemExit(f"build: index.html needs exactly one {token}")
         body = body.replace(token, markup)
     return body
+
+
+# Line icons for the truck strip. Decorative: the words beside them carry the facts.
+_TRUCK_ICONS = {
+    "parking": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.5 17V7H13a3 3 0 0 1 0 6H9.5"/>',
+    "lanes": '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.5 21h13M7 7h4v4H7z"/>'
+             '<path d="M14 12h1.5a1.5 1.5 0 0 1 1.5 1.5V17a1.75 1.75 0 0 0 3.5 0V9L17 5.5"/>',
+    "def": '<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>',
+    "showers": '<path d="M5 21V6.5a3.5 3.5 0 0 1 7 0V8M7.5 11.5a4.5 4.5 0 0 1 9 0z"/>'
+               '<path d="M9 15v1.5M12 15v1.5M15 15v1.5M9 19v1.5M12 19v1.5M15 19v1.5"/>',
+}
+
+TRUCK_CSS = (
+    ".trucks{padding:0 0 clamp(2rem,5vw,3rem)}"
+    ".trucks h2{font-size:var(--step-2);margin-bottom:1rem}"
+    ".truck-facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);"
+    "border-top:2px solid;border-bottom:2px solid}"
+    ".truck-facts li{display:flex;align-items:center;gap:.9rem;padding:1.1rem .9rem 1.1rem 0;min-width:0}"
+    ".truck-facts svg{width:40px;height:40px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;"
+    "stroke-linecap:round;stroke-linejoin:round}"
+    ".truck-facts b{display:block;font-size:1.7rem;line-height:1.05;font-weight:800}"
+    ".truck-facts span{display:block;line-height:1.3}"
+    ".truck-notes{margin:1rem 0 0;line-height:1.6}"
+    "@media (max-width:900px){.truck-facts{grid-template-columns:1fr 1fr}"
+    ".truck-facts li:nth-child(n+3){border-top:1px solid var(--rule)}}"
+    "@media (max-width:420px){.truck-facts li{gap:.65rem}.truck-facts svg{width:32px;height:32px}}")
+
+
+def truck_strip(store):
+    """Fixed truck facts near the top of a truck stop's page.
+
+    Only facts that don't change by the hour belong here. Rahil ruled out live
+    parking: there is no way to keep the count accurate."""
+    d = store.get("driver")
+    if not d:
+        return ""
+    facts = [("parking", d["parking"], "truck parking spaces"),
+             ("lanes", d["dieselLanes"], "high-flow diesel lanes"),
+             ("def", "DEF", d["def"].replace("Bulk DEF ", "", 1)),
+             ("showers", d["showers"], "showers")]
+    items = "".join(
+        f'<li><svg viewBox="0 0 24 24" aria-hidden="true">{_TRUCK_ICONS[icon]}</svg>'
+        f'<div><b>{big}</b> <span>{words}</span></div></li>' for icon, big, words in facts)
+    return ('<section class="trucks" aria-labelledby="trucks-h"><div class="wrap">'
+            '<h2 class="display" id="trucks-h">For truckers</h2>'
+            f'<ul class="truck-facts">{items}</ul>'
+            f'<p class="truck-notes"><strong>Fleet cards:</strong> {d["cards"]}.<br>'
+            f'<strong>Showers:</strong> {d["shower"]}.</p></div></section>')

@@ -190,14 +190,6 @@ def location_page(store, data, css):
     else:
         faq_html = ""
 
-    drv = store.get("driver")
-    if drv:
-        facts = [f'{drv["parking"]} truck parking spaces', f'{drv["dieselLanes"]} diesel lanes',
-                 f'{drv["showers"]} showers', drv.get("def", "")]
-        driver_html = ('<p class="driver-facts">' + " &middot; ".join(f for f in facts if f) + '</p>')
-    else:
-        driver_html = ""
-
     def fuel_li(k):
         g = fc[k]
         cls = f' class="k-{g["kind"]}"' if g.get("kind") else ""
@@ -287,6 +279,8 @@ def location_page(store, data, css):
 <a class="btn btn-ghost" href="/#locations">All {BRAND} locations</a>
 </div></div></section>
 
+{layout.truck_strip(store)}
+
 {lead_html}
 
 <section class="sec" style="padding-bottom:0"><div class="wrap">
@@ -305,7 +299,7 @@ def location_page(store, data, css):
 <h2 class="display" style="font-size:var(--step-2);margin-bottom:1rem">Fuel at this store</h2>
 <ul class="chips">{fuels}</ul>
 {tenants_html}
-{f'<h2 class="display" style="font-size:var(--step-2);margin:2.2rem 0 1rem">For drivers</h2>{driver_html}<ul class="chips">{amen}</ul>' if amen else ""}
+{f'<h2 class="display" style="font-size:var(--step-2);margin:2.2rem 0 1rem">For drivers</h2><ul class="chips">{amen}</ul>' if amen else ""}
 <h2 class="display" style="font-size:var(--step-2);margin:2.2rem 0 1rem">At this store</h2>
 <ul class="chips">{tags}</ul>
 </div></section>
@@ -318,7 +312,7 @@ def location_page(store, data, css):
 <p>{BRAND} Foods LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
 </div></footer>'''
 
-    page_css = (".driver-facts{font-weight:700;margin:0 0 1rem}"
+    page_css = (layout.TRUCK_CSS +
                 ".faq{margin:0;max-width:70ch}.faq dt{font-weight:700;margin-top:1.1rem}"
                 ".faq dd{margin:.25rem 0 0;line-height:1.55}")
     return (head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}", lead)
