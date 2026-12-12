@@ -4,7 +4,9 @@
   "name": "divine-mode-ee47",
   "compatibility_date": "2026-11-18",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    // Addresses that don't exist show dist/404.html.
+    "not_found_handling": "404-page"
   },
   // Branch previews: Cloudflare runs `npx wrangler preview` with no build
   // step, so wrangler builds dist/ itself first.

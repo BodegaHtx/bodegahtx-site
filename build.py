@@ -26,6 +26,7 @@ Guides (/guides/<slug>/) come from posts/*.md; see posts.py.
 import html, json, re, shutil, sys
 from pathlib import Path
 
+import layout
 import posts as guides
 
 ROOT   = Path(__file__).resolve().parent
@@ -34,6 +35,13 @@ DIST   = ROOT / "dist"
 PORT   = 8000
 ORIGIN = "https://bodegahtx.com"
 BRAND  = "Bodega"
+
+# Header for every page except the homepage, which has its own in index.html.
+TOPBAR = f'''<div class="topbar"><header class="site-head"><div class="wrap head-in">
+<a href="/" aria-label="Bodega home"><img src="/assets/lockup.png" alt="Bodega" width="172" height="60"></a>
+<nav class="nav"><a href="/#fuel">Fuel</a><a href="/#breakfast">Breakfast</a><a href="/#locations">All locations</a></nav>
+{layout.phone_menu()}
+</div></header><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'''
 
 def clean(t: str) -> str:
     """HTML entities -> plain text, for <meta> and JSON-LD."""
@@ -46,7 +54,22 @@ def read_source():
         raise SystemExit("build: could not find the bodega-data JSON block in index.html")
     return s, json.loads(m.group(1))
 
-def head(title, desc, canonical, extra=""):
+def lead_photo(store):
+    """The store's own lead photo, or None. Never another store's picture."""
+    photos = store.get("photos", [])
+    return next((p for p in photos if p.get("lead")), photos[0] if photos else None)
+
+def share_tags(photo):
+    """The picture shown when a link is texted or posted: a store photo if we have one, else Bo."""
+    if not photo:
+        return (f'<meta property="og:image" content="{ORIGIN}/assets/bo.png">\n'
+                '<meta name="twitter:card" content="summary">\n')
+    return (f'<meta property="og:image" content="{ORIGIN}/assets/photos/{photo["f"]}.jpg">\n'
+            '<meta property="og:image:width" content="1400">\n<meta property="og:image:height" content="787">\n'
+            f'<meta property="og:image:alt" content="{html.escape(photo["alt"])}">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n')
+
+def head(title, desc, canonical, extra="", photo=None):
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n'
         '<meta charset="utf-8">\n'
@@ -68,9 +91,7 @@ def head(title, desc, canonical, extra=""):
         f'<meta property="og:title" content="{html.escape(title)}">\n'
         f'<meta property="og:description" content="{html.escape(desc)}">\n'
         f'<meta property="og:url" content="{canonical}">\n'
-        f'<meta property="og:image" content="{ORIGIN}/assets/bo.png">\n'
-        '<meta name="twitter:card" content="summary_large_image">\n'
-        + extra + '\n</head>\n<body>\n'
+        + share_tags(photo) + extra + '\n</head>\n<body>\n'
     )
 
 def hours_text(store):
@@ -197,7 +218,7 @@ def location_page(store, data, css):
     # Photography. A store with no photos simply renders without them - we
     # never show one store's forecourt on another store's page.
     photos = store.get("photos", [])
-    lead = next((p for p in photos if p.get("lead")), photos[0] if photos else None)
+    lead = lead_photo(store)
     if lead:
         lead_html = (
             f'<section class="shot shot-lead" aria-label="{BRAND} #{store["num"]} in {store["locality"]}">'
@@ -241,10 +262,13 @@ def location_page(store, data, css):
     else:
         tenants_html = ""
 
-    body = f'''<div class="topbar"><header class="site-head"><div class="wrap head-in">
-<a href="/" aria-label="Bodega home"><img src="/assets/lockup.png" alt="Bodega" width="172" height="60"></a>
-<nav class="nav"><a href="/#fuel">Fuel</a><a href="/#breakfast">Breakfast</a><a href="/#locations">All locations</a></nav>
-</div></header><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    # Links to the live Google reviews, so there is no star count here to go stale.
+    reviews_html = ""
+    if store.get("reviews") and store.get("mapsPlaceId"):
+        reviews_html = ('<br><a href="https://search.google.com/local/reviews?placeid=' + store["mapsPlaceId"]
+                        + '" target="_blank" rel="noopener" style="font-weight:400">Read our Google reviews</a>')
+
+    body = f'''{TOPBAR}
 
 <main><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
 <p class="label">{BRAND} #{store['num']} &middot; {city}</p>
@@ -256,6 +280,7 @@ def location_page(store, data, css):
 {f'<br><span style="font-weight:400">Breakfast {store.get("breakfastHours", data["breakfastHours"])}</span>' if store.get("breakfast") else ""}
 {f'<br><span style="font-weight:400">Lunch {store["lunchHours"]}</span>' if store.get("lunchHours") else ""}
 {f'<br><a href="tel:{tel}" style="font-weight:700">{store["phone"]}</a>' if store.get("phone") else ""}
+{reviews_html}
 </address>
 <div class="cta-row">
 <a class="btn btn-primary" href="{maps}" target="_blank" rel="noopener">Get directions</a>
@@ -296,10 +321,11 @@ def location_page(store, data, css):
     page_css = (".driver-facts{font-weight:700;margin:0 0 1rem}"
                 ".faq{margin:0;max-width:70ch}.faq dt{font-weight:700;margin-top:1.1rem}"
                 ".faq dd{margin:.25rem 0 0;line-height:1.55}")
-    return head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}") + body + "\n</body>\n</html>\n"
+    return (head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}", lead)
+            + body + "\n</body>\n</html>\n")
 
 
-NE_KEY  = "ne90"              # fuelCatalog key for ethanol-free gas
+NE_KEY  = "ne90"             # fuelCatalog key for ethanol-free gas
 NE_SLUG = "ethanol-free-gas"  # its landing page: /ethanol-free-gas/
 
 def ne_stores(data):
@@ -389,10 +415,7 @@ def ethanol_page(data, css):
     }) + '</script>')
     faq_html = "".join(f"<dt>{q}</dt><dd>{a}</dd>" for q, a in faq)
 
-    body = f'''<div class="topbar"><header class="site-head"><div class="wrap head-in">
-<a href="/" aria-label="Bodega home"><img src="/assets/lockup.png" alt="Bodega" width="172" height="60"></a>
-<nav class="nav"><a href="/#fuel">Fuel</a><a href="/#breakfast">Breakfast</a><a href="/#locations">All locations</a></nav>
-</div></header><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    body = f'''{TOPBAR}
 
 <main><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
 <p class="label">Non-ethanol {octane} &middot; {where}</p>
@@ -421,7 +444,45 @@ def ethanol_page(data, css):
 </div></footer>'''
     page_css = (".faq{margin:0;max-width:70ch}.faq dt{font-weight:700;margin-top:1.1rem}"
                 ".faq dd{margin:.25rem 0 0;line-height:1.55}")
-    return head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}") + body + "\n</body>\n</html>\n"
+    return (head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}", pump)
+            + body + "\n</body>\n</html>\n")
+
+
+def not_found_page(data, css):
+    """dist/404.html. Cloudflare serves it, with a real 404 status, for any
+    address that doesn't exist (not_found_handling in wrangler.jsonc)."""
+    rows = "".join(
+        f'<li><a href="/{s["slug"]}/"><strong>{BRAND} #{s["num"]} &middot; {s["locality"]}</strong>'
+        f'<span>{s["street"]}</span></a></li>' for s in data["openStores"])
+    body = f'''{TOPBAR}
+
+<main><section class="hero"><div class="wrap hero-in lost" style="padding-top:8rem">
+<img src="/assets/bo.png" alt="" width="757" height="900">
+<div><h1 class="shout" style="font-size:var(--step-3)">Wrong exit</h1>
+<p class="lede">That page isn&rsquo;t here. Pick a store below, or head back to the homepage.</p>
+<div class="cta-row"><a class="btn btn-primary" href="/">Go to the homepage</a></div></div>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+<h2 class="display" style="font-size:var(--step-2);margin-bottom:1rem">Our stores</h2>
+<ul class="lost-stores">{rows}</ul></div></section></main>
+
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<footer class="site-foot"><div class="wrap">
+<p>{BRAND} Foods LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+</div></footer>'''
+    page_css = (".lost{display:flex;align-items:center;gap:clamp(1.4rem,5vw,3.4rem)}"
+                ".lost img{width:clamp(110px,24vw,230px);height:auto;flex:none}.lost .lede{margin-top:.8rem}"
+                ".lost-stores{list-style:none;margin:0;padding:0;display:grid;gap:0 2rem;"
+                "grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}"
+                ".lost-stores a{display:flex;flex-direction:column;justify-content:center;min-height:64px;"
+                "border-top:1px solid var(--rule);text-decoration:none}"
+                ".lost-stores a:hover strong{text-decoration:underline}.lost-stores span{color:var(--muted)}"
+                "@media (max-width:520px){.lost{flex-direction:column;align-items:flex-start}}")
+    page = head(f"Page not found | {BRAND}", "That page isn't here. Find a Bodega gas station in Texas.",
+                ORIGIN + "/", f'<meta name="robots" content="noindex">\n<style>{css}{page_css}</style>')
+    # An error page has no address of its own, so it must not claim the homepage's.
+    page = re.sub(r'<link rel="canonical"[^>]*>\n|<meta property="og:url"[^>]*>\n', "", page)
+    return page + body + "\n</body>\n</html>\n"
 
 
 def llms_txt(data):
@@ -468,10 +529,7 @@ def privacy_page(css):
     desc = "How bodegahtx.com handles your information: no accounts, no tracking cookies, no data sold."
     canonical = f"{ORIGIN}/privacy/"
     email = '<a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a>'
-    body = f'''<div class="topbar"><header class="site-head"><div class="wrap head-in">
-<a href="/" aria-label="Bodega home"><img src="/assets/lockup.png" alt="Bodega" width="172" height="60"></a>
-<nav class="nav"><a href="/#fuel">Fuel</a><a href="/#breakfast">Breakfast</a><a href="/#locations">All locations</a></nav>
-</div></header><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    body = f'''{TOPBAR}
 
 <main><section class="sec"><div class="wrap legal" style="max-width:72ch;padding-top:clamp(5rem,9vw,7rem)">
 <p class="label">Last updated {PRIVACY_UPDATED}</p>
@@ -554,9 +612,9 @@ def build() -> Path:
     stores = data["openStores"]
     cities = sorted({s["locality"] for s in stores})
     home_title = f"{BRAND} — Gas Stations &amp; Truck Stops in Texas"
-    home_desc = ("Bodega fuel and food across Texas: ethanol-free gas, truck diesel, bulk DEF, "
-                 "made-to-order breakfast and the cleanest restrooms on the highway. "
-                 + str(len(stores)) + " stores in " + ", ".join(cities) + ".")
+    # Google cuts descriptions off at about 155 characters.
+    home_desc = (f"{len(stores)} Texas gas stations and truck stops in {', '.join(cities[:-1])} and {cities[-1]}: "
+                 "ethanol-free gas, truck diesel and breakfast tacos.")
 
     graph = [{
         "@context": "https://schema.org", "@type": "Organization", "@id": ORIGIN + "/#org",
@@ -570,9 +628,7 @@ def build() -> Path:
         shutil.rmtree(DIST)
     DIST.mkdir()
 
-    # A plain, crawlable list of every location page. The cards above are
-    # rendered by JS; a crawler should never have to run a script to discover
-    # six pages, and real visitors get a useful footer index out of it.
+    # A plain list of every location page, as a footer index.
     loc_links = "".join(
         f'<li><a href="/{st["slug"]}/">{BRAND} #{st["num"]} &mdash; '
         f'{st["locality"]}, {st["region"]}</a></li>' for st in stores)
@@ -582,13 +638,16 @@ def build() -> Path:
     footer_nav = (
         '<nav class="foot-locs" aria-label="All locations"><h2>All locations</h2>'
         f'<ul>{loc_links}</ul></nav>')
-    frag_body_out = frag_body.strip().replace(
+    frag_body_out = layout.fill_home(frag_body.strip(), data).replace(
         '<div class="wrap foot-in">', footer_nav + '\n  <div class="wrap foot-in">', 1)
 
     # homepage: the fragment's own <title> is replaced by the targeted one
     fh = re.sub(r"<title>.*?</title>", "", frag_head, flags=re.S | re.I)
-    home = head(clean(home_title), home_desc, ORIGIN + "/", fh.strip() + "\n" + schema) + frag_body_out + "\n</body>\n</html>\n"
+    home_photo = next((p for p in map(lead_photo, stores) if p), None)
+    home = (head(clean(home_title), home_desc, ORIGIN + "/", fh.strip() + "\n" + schema, home_photo)
+            + frag_body_out + "\n</body>\n</html>\n")
     (DIST / "index.html").write_text(home, encoding="utf-8")
+    (DIST / "404.html").write_text(not_found_page(data, css), encoding="utf-8")
 
     for s_ in stores:
         d = DIST / s_["slug"]

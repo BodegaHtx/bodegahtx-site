@@ -25,6 +25,8 @@ Only the standard library is used, because Cloudflare's build has nothing else.
 import html, json, re
 from pathlib import Path
 
+import layout
+
 GUIDES = "guides"
 
 
@@ -147,9 +149,10 @@ def _nice_date(d):
     return f"{months[int(m) - 1]} {int(dd)}, {y}"
 
 
-TOPBAR = '''<div class="topbar"><header class="site-head"><div class="wrap head-in">
+TOPBAR = f'''<div class="topbar"><header class="site-head"><div class="wrap head-in">
 <a href="/" aria-label="Bodega home"><img src="/assets/lockup.png" alt="Bodega" width="172" height="60"></a>
 <nav class="nav"><a href="/#fuel">Fuel</a><a href="/#locations">All locations</a><a href="/guides/">Guides</a></nav>
+{layout.phone_menu()}
 </div></header><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'''
 
 POST_CSS = (".post{max-width:70ch}.post h2{font-size:var(--step-2);margin:2.4rem 0 .8rem;line-height:1.15}"
@@ -219,8 +222,11 @@ def post_page(post, data, css, head, origin, brand, email):
 {store_html}
 </article></div></section></main>
 {_footer(brand, email)}'''
+    # Link previews show the first named store's own photo, if it has one.
+    photos = stores[0].get("photos", []) if stores else []
+    photo = next((p for p in photos if p.get("lead")), photos[0] if photos else None)
     return (head(post["title"] + f" | {brand}", post["description"], canonical,
-                 f"{noindex}<style>{css}{POST_CSS}</style>\n{schema}")
+                 f"{noindex}<style>{css}{POST_CSS}</style>\n{schema}", photo)
             .replace('content="website"', 'content="article"', 1)
             + body + "\n</body>\n</html>\n")
 
