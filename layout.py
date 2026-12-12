@@ -205,7 +205,7 @@ def truck_strip(store):
     d = store.get("driver")
     if not d:
         return ""
-    facts = [("parking", d["parking"], "truck parking spaces"),
+    facts = [("parking", d["parking"], "truck spaces, " + d["parkingNote"].replace(" ", "&nbsp;")),
              ("lanes", d["dieselLanes"], "high-flow diesel lanes"),
              ("def", "DEF", d["def"].replace("Bulk DEF ", "", 1)),
              ("showers", d["showers"], "showers")]
