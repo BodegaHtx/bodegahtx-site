@@ -169,7 +169,7 @@ def _footer(brand, email):
     return f'''<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
 <p><a href="/guides/">&larr; All guides</a> &middot; <a href="/">All {brand} locations</a></p>
-<p>{brand} Foods LLC &middot; Texas &middot; <a href="mailto:{email}">{email}</a> &middot; <a href="/privacy/">Privacy</a></p>
+<p>{brand} Investments LLC &middot; Texas &middot; <a href="mailto:{email}">{email}</a> &middot; <a href="/privacy/">Privacy</a></p>
 </div></footer>'''
 
 

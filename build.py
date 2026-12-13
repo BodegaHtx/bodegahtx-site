@@ -309,7 +309,7 @@ def location_page(store, data, css):
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
 <p><a href="/">&larr; All {BRAND} locations</a></p>
-<p>{BRAND} Foods LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
 </div></footer>'''
 
     page_css = (layout.TRUCK_CSS +
@@ -434,7 +434,7 @@ def ethanol_page(data, css):
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
 <p><a href="/">&larr; All {BRAND} locations</a></p>
-<p>{BRAND} Foods LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
 </div></footer>'''
     page_css = (".faq{margin:0;max-width:70ch}.faq dt{font-weight:700;margin-top:1.1rem}"
                 ".faq dd{margin:.25rem 0 0;line-height:1.55}")
@@ -462,7 +462,7 @@ def not_found_page(data, css):
 
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
-<p>{BRAND} Foods LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
 </div></footer>'''
     page_css = (".lost{display:flex;align-items:center;gap:clamp(1.4rem,5vw,3.4rem)}"
                 ".lost img{width:clamp(110px,24vw,230px);height:auto;flex:none}.lost .lede{margin-top:.8rem}"
@@ -583,7 +583,7 @@ will update this page first and change the date at the top.</p>
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
 <p><a href="/">&larr; All {BRAND} locations</a></p>
-<p>{BRAND} Foods LLC &middot; Texas &middot; {email}</p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; {email}</p>
 </div></footer>'''
     legal_css = (".legal h2{font-size:var(--step-1);margin:2rem 0 .5rem}"
                  ".legal p,.legal li{line-height:1.6}.legal ul{padding-left:1.2rem}"
