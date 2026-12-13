@@ -505,7 +505,8 @@ def llms_txt(data):
         return f"- [{name}]({ORIGIN}/{s['slug']}/): " + "; ".join(clean(b) for b in bits)
     stores = data["openStores"]
     out = [f"# {BRAND}", "",
-           f"> {BRAND} (Bodega Investments LLC) runs gas stations and truck stops in Texas. "
+           f"> {BRAND} is a group of gas stations and truck stops in Texas. Each store is operated by its own "
+           "separate company; this website is run by Bodega Investments LLC. "
            "Known for clean restrooms, made-to-order breakfast tacos (Tacos by Bo) and Bo's Coffee, "
            "with two 24-hour truck stops on US-59 in Livingston.", "",
            "## Stores"] + [line(s) for s in stores] + [
@@ -535,8 +536,8 @@ def privacy_page(css):
 and we do not sell anyone&rsquo;s information. Here are the details.</p>
 
 <h2>Who we are</h2>
-<p>This policy covers bodegahtx.com, run by {BRAND} Investments LLC, which operates Bodega gas stations and
-convenience stores in Texas. Questions go to {email}.</p>
+<p>This policy covers bodegahtx.com, run by {BRAND} Investments LLC. Each Bodega store in Texas is operated
+by its own separate company. Questions go to {email}.</p>
 
 <h2>What we collect on this website</h2>
 <p>Nothing that identifies you directly. The site has no sign-up forms, no accounts and no checkout.
