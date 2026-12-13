@@ -520,7 +520,8 @@ PRIVACY_UPDATED = "December 12, 2026"
 
 def privacy_page(css):
     """Plain-language privacy policy. Keep it true to what the site actually
-    does: no forms, no cookies, no analytics. Update it before adding any."""
+    does: no forms, no cookies, no ad trackers. Cloudflare Web Analytics (cookieless)
+    is switched on in the Cloudflare dashboard, not here. Update this before adding more."""
     title = f"Privacy Policy — {BRAND}"
     desc = "How bodegahtx.com handles your information: no accounts, no tracking cookies, no data sold."
     canonical = f"{ORIGIN}/privacy/"
@@ -539,7 +540,9 @@ convenience stores in Texas. Questions go to {email}.</p>
 
 <h2>What we collect on this website</h2>
 <p>Nothing that identifies you directly. The site has no sign-up forms, no accounts and no checkout.
-We do not use analytics or advertising trackers, and we do not set cookies.</p>
+We do not use advertising trackers, and we do not set cookies.</p>
+<p>We use Cloudflare Web Analytics to count visits and see how fast pages load. It does not use cookies or
+track you across other websites.</p>
 <p>Like every website, our hosting provider (Cloudflare) automatically records basic technical
 information when a page loads: your IP address, browser type, the page requested and the time. This is
 used to deliver the site, keep it secure and stop abuse. It is kept by Cloudflare under
