@@ -112,8 +112,8 @@ def store_card(s, data):
 {block("Inside the store", [t["name"] for t in s.get("tenants", [])])}
 {block("For drivers", s.get("amenities", []))}
 <div class="fuels"><span class="label">Fuel here</span><ul class="fuel-chips">{fuels}</ul></div>
-<div class="loc-actions"><a class="btn btn-primary" href="/{s["slug"]}/">Store details</a>
-<a class="btn" target="_blank" rel="noopener" href="{directions}">Directions</a></div>
+<div class="loc-actions"><a class="btn btn-primary" href="/{s["slug"]}/" aria-label="Store details for Bodega #{s["num"]}">Store details</a>
+<a class="btn" target="_blank" rel="noopener" href="{directions}" aria-label="Directions to Bodega #{s["num"]}">Directions</a></div>
 </article>'''
 
 
@@ -123,7 +123,7 @@ def _menu_item(m):
     desc = f'<p class="item-desc">{m["desc"]}</p>' if m["desc"] else ""
     choice = (f'<div class="choice"><span class="label">Choice of</span>'
               f'<ul>{"".join(f"<li>{c}</li>" for c in m["choice"])}</ul></div>') if m["choice"] else ""
-    return (f'<div class="item"><div class="item-top">{num}<span class="item-name">{m["name"]}</span>{cal}</div>'
+    return (f'<div class="item"><div class="item-top">{num}<h3 class="item-name">{m["name"]}</h3>{cal}</div>'
             f'{desc}{choice}</div>')
 
 
@@ -217,3 +217,29 @@ def truck_strip(store):
             f'<ul class="truck-facts">{items}</ul>'
             f'<p class="truck-notes"><strong>Fleet cards:</strong> {d["cards"]}.<br>'
             f'<strong>Showers:</strong> {d["shower"]}.</p></div></section>')
+
+
+A11Y_UPDATED = "December 12, 2026"
+
+
+def accessibility_main(email):
+    """The accessibility statement. Keep it true: change the date only after retesting."""
+    return f'''<main id="main" tabindex="-1"><section class="sec"><div class="wrap legal" style="max-width:72ch;padding-top:clamp(5rem,9vw,7rem)">
+<p class="label">Last updated {A11Y_UPDATED}</p>
+<h1 class="display" style="font-size:var(--step-3);margin:.4rem 0 1.2rem">Accessibility</h1>
+<p class="lede">We want everyone to be able to use this website, including people who use a screen reader,
+a keyboard or larger text.</p>
+
+<h2>Our goal</h2>
+<p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA. We last checked the site on
+{A11Y_UPDATED}, with an automated checker and by hand.</p>
+
+<h2>Maps</h2>
+<p>The maps on this site come from Google and OpenStreetMap, and we don&rsquo;t control how they work. You
+don&rsquo;t need them: every store&rsquo;s address, hours and phone number, if it has one, are written out in our
+<a href="/#locations">list of stores</a>.</p>
+
+<h2>Tell us about a problem</h2>
+<p>If something on this site doesn&rsquo;t work for you, email {email}. Tell us which page you were on and what
+went wrong. If you need information from the site in another form, ask and we will help you get it.</p>
+</div></section></main>'''

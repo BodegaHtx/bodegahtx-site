@@ -39,7 +39,7 @@ BRAND  = "Bodega"
 # Header for every page except the homepage, which has its own in index.html.
 TOPBAR = f'''<div class="topbar"><header class="site-head"><div class="wrap head-in">
 <a href="/" aria-label="Bodega home"><img src="/assets/lockup.png" alt="Bodega" width="172" height="60"></a>
-<nav class="nav"><a href="/#fuel">Fuel</a><a href="/#breakfast">Breakfast</a><a href="/#locations">All locations</a></nav>
+<nav class="nav" aria-label="Main"><a href="/#fuel">Fuel</a><a href="/#breakfast">Breakfast</a><a href="/#locations">All locations</a></nav>
 {layout.phone_menu()}
 </div></header><div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'''
 
@@ -92,6 +92,8 @@ def head(title, desc, canonical, extra="", photo=None):
         f'<meta property="og:description" content="{html.escape(desc)}">\n'
         f'<meta property="og:url" content="{canonical}">\n'
         + share_tags(photo) + extra + '\n</head>\n<body>\n'
+        # First thing a keyboard reaches on every page; hidden until focused.
+        '<a class="skip-link" href="#main">Skip to main content</a>\n'
     )
 
 def hours_text(store):
@@ -262,7 +264,7 @@ def location_page(store, data, css):
 
     body = f'''{TOPBAR}
 
-<main><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
+<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
 <p class="label">{BRAND} #{store['num']} &middot; {city}</p>
 <h1 class="shout" style="font-size:var(--step-3)">{h1}</h1>
 <p class="lede">{store['blurb']}</p>
@@ -309,7 +311,7 @@ def location_page(store, data, css):
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
 <p><a href="/">&larr; All {BRAND} locations</a></p>
-<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/accessibility/">Accessibility</a></p>
 </div></footer>'''
 
     page_css = (layout.TRUCK_CSS +
@@ -411,7 +413,7 @@ def ethanol_page(data, css):
 
     body = f'''{TOPBAR}
 
-<main><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
+<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
 <p class="label">Non-ethanol {octane} &middot; {where}</p>
 <h1 class="shout" style="font-size:var(--step-3)">Ethanol-free gas in {" &amp; ".join(dict.fromkeys(s["locality"] for s in stores))}</h1>
 <p class="lede">Non-ethanol {octane} at the pump{", 24 hours a day," if all(s.get("open24") for s in stores) else ""} at {BRAND} #{", #".join(s["num"] for s in stores)}. It&rsquo;s the fill-up boaters, mower crews and classic-car owners plan their trip around.</p>
@@ -434,7 +436,7 @@ def ethanol_page(data, css):
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
 <p><a href="/">&larr; All {BRAND} locations</a></p>
-<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/accessibility/">Accessibility</a></p>
 </div></footer>'''
     page_css = (".faq{margin:0;max-width:70ch}.faq dt{font-weight:700;margin-top:1.1rem}"
                 ".faq dd{margin:.25rem 0 0;line-height:1.55}")
@@ -450,7 +452,7 @@ def not_found_page(data, css):
         f'<span>{s["street"]}</span></a></li>' for s in data["openStores"])
     body = f'''{TOPBAR}
 
-<main><section class="hero"><div class="wrap hero-in lost" style="padding-top:8rem">
+<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in lost" style="padding-top:8rem">
 <img src="/assets/bo.png" alt="" width="757" height="900">
 <div><h1 class="shout" style="font-size:var(--step-3)">Wrong exit</h1>
 <p class="lede">That page isn&rsquo;t here. Pick a store below, or head back to the homepage.</p>
@@ -462,7 +464,7 @@ def not_found_page(data, css):
 
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
-<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a></p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/accessibility/">Accessibility</a></p>
 </div></footer>'''
     page_css = (".lost{display:flex;align-items:center;gap:clamp(1.4rem,5vw,3.4rem)}"
                 ".lost img{width:clamp(110px,24vw,230px);height:auto;flex:none}.lost .lede{margin-top:.8rem}"
@@ -525,7 +527,7 @@ def privacy_page(css):
     email = '<a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a>'
     body = f'''{TOPBAR}
 
-<main><section class="sec"><div class="wrap legal" style="max-width:72ch;padding-top:clamp(5rem,9vw,7rem)">
+<main id="main" tabindex="-1"><section class="sec"><div class="wrap legal" style="max-width:72ch;padding-top:clamp(5rem,9vw,7rem)">
 <p class="label">Last updated {PRIVACY_UPDATED}</p>
 <h1 class="display" style="font-size:var(--step-3);margin:.4rem 0 1.2rem">Privacy Policy</h1>
 <p class="lede">The short version: this website does not ask for your name, does not set tracking cookies,
@@ -583,12 +585,30 @@ will update this page first and change the date at the top.</p>
 <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <footer class="site-foot"><div class="wrap">
 <p><a href="/">&larr; All {BRAND} locations</a></p>
-<p>{BRAND} Investments LLC &middot; Texas &middot; {email}</p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; {email} &middot; <a href="/accessibility/">Accessibility</a></p>
 </div></footer>'''
-    legal_css = (".legal h2{font-size:var(--step-1);margin:2rem 0 .5rem}"
-                 ".legal p,.legal li{line-height:1.6}.legal ul{padding-left:1.2rem}"
-                 ".legal a{text-decoration:underline}")
-    return head(title, desc, canonical, f"<style>{css}{legal_css}</style>") + body + "\n</body>\n</html>\n"
+    return head(title, desc, canonical, f"<style>{css}{LEGAL_CSS}</style>") + body + "\n</body>\n</html>\n"
+
+
+LEGAL_CSS = (".legal h2{font-size:var(--step-1);margin:2rem 0 .5rem}"
+             ".legal p,.legal li{line-height:1.6}.legal ul{padding-left:1.2rem}"
+             ".legal a{text-decoration:underline}")
+
+def accessibility_page(css):
+    """The accessibility statement; its wording is in layout.accessibility_main."""
+    email = '<a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a>'
+    body = f'''{TOPBAR}
+
+{layout.accessibility_main(email)}
+
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<footer class="site-foot"><div class="wrap">
+<p><a href="/">&larr; All {BRAND} locations</a></p>
+<p>{BRAND} Investments LLC &middot; Texas &middot; {email} &middot; <a href="/privacy/">Privacy</a></p>
+</div></footer>'''
+    return (head(f"Accessibility — {BRAND}", "How we keep bodegahtx.com usable for everyone, and how to tell us "
+                 "if something on the site doesn't work for you.", f"{ORIGIN}/accessibility/",
+                 f"<style>{css}{LEGAL_CSS}</style>") + body + "\n</body>\n</html>\n")
 
 
 def build() -> Path:
@@ -650,13 +670,15 @@ def build() -> Path:
 
     (DIST / "privacy").mkdir()
     (DIST / "privacy" / "index.html").write_text(privacy_page(css), encoding="utf-8")
+    (DIST / "accessibility").mkdir()
+    (DIST / "accessibility" / "index.html").write_text(accessibility_page(css), encoding="utf-8")
 
     if ne_stores(data):
         (DIST / NE_SLUG).mkdir()
         (DIST / NE_SLUG / "index.html").write_text(ethanol_page(data, css), encoding="utf-8")
 
     urls = ([ORIGIN + "/"] + [f"{ORIGIN}/{s['slug']}/" for s in stores]
-            + ([f"{ORIGIN}/{NE_SLUG}/"] if ne_stores(data) else []) + [ORIGIN + "/privacy/"])
+            + ([f"{ORIGIN}/{NE_SLUG}/"] if ne_stores(data) else []) + [ORIGIN + "/privacy/", ORIGIN + "/accessibility/"])
     urls += guides.write(DIST, post_list, data, css, head, ORIGIN, BRAND, "Admin@bodegahtx.com")
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
