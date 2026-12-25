@@ -127,7 +127,9 @@ def hours_spec(store):
 def store_schema(store, fuel_catalog, breakfast_hours):
     """One GasStation record. This is what feeds Google's local understanding."""
     feats = list(store.get("amenities", [])) + [clean(t) for t in store.get("tags", [])]
-    feats += [t["name"] for t in store.get("tenants", [])]
+    # Tenant names are HTML in the store data. Schema text must be plain, or a
+    # tag and its matching tenant become two different amenity strings.
+    feats += [clean(t["name"]) for t in store.get("tenants", [])]
     feats += [fuel_catalog[k]["name"] for k in store.get("fuels", []) if k in fuel_catalog]
     if store.get("breakfast"):
         feats.append("Breakfast " + clean(store.get("breakfastHours", breakfast_hours)))
