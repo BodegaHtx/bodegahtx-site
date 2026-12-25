@@ -59,6 +59,13 @@ def lead_photo(store):
     photos = store.get("photos", [])
     return next((p for p in photos if p.get("lead")), photos[0] if photos else None)
 
+def store_image(store):
+    """Absolute URL for this store's GasStation image: its lead photo, else Bo."""
+    photo = lead_photo(store)
+    if photo:
+        return f"{ORIGIN}/assets/photos/{photo['f']}.jpg"
+    return f"{ORIGIN}/assets/bo.png"
+
 def share_tags(photo):
     """The picture shown when a link is texted or posted: a store photo if we have one, else Bo."""
     if not photo:
@@ -120,7 +127,9 @@ def hours_spec(store):
 def store_schema(store, fuel_catalog, breakfast_hours):
     """One GasStation record. This is what feeds Google's local understanding."""
     feats = list(store.get("amenities", [])) + [clean(t) for t in store.get("tags", [])]
-    feats += [t["name"] for t in store.get("tenants", [])]
+    # Tenant names are HTML in the store data. Schema text must be plain, or a
+    # tag and its matching tenant become two different amenity strings.
+    feats += [clean(t["name"]) for t in store.get("tenants", [])]
     feats += [fuel_catalog[k]["name"] for k in store.get("fuels", []) if k in fuel_catalog]
     if store.get("breakfast"):
         feats.append("Breakfast " + clean(store.get("breakfastHours", breakfast_hours)))
@@ -132,7 +141,7 @@ def store_schema(store, fuel_catalog, breakfast_hours):
         "@id": f"{ORIGIN}/{store['slug']}/#store",
         "name": f"{BRAND} #{store['num']}",
         "url": f"{ORIGIN}/{store['slug']}/",
-        "image": f"{ORIGIN}/assets/bo.png",
+        "image": store_image(store),
         "priceRange": "$",
         "address": {
             "@type": "PostalAddress",
@@ -207,6 +216,8 @@ def location_page(store, data, css):
     maps = "https://www.google.com/maps/search/?api=1&query=" + addr_q
     # output=embed needs no API key, so there is no key to leak or expire
     embed = "https://maps.google.com/maps?q=" + addr_q + "&t=&z=15&ie=UTF8&iwloc=&output=embed"
+    maps_href = html.escape(maps, quote=True)
+    embed_src = html.escape(embed, quote=True)
     tel = re.sub(r"[^0-9]", "", store.get("phone", ""))
 
     # Photography. A store with no photos simply renders without them - we
@@ -257,10 +268,28 @@ def location_page(store, data, css):
         tenants_html = ""
 
     # Links to the live Google reviews, so there is no star count here to go stale.
-    reviews_html = ""
+    # Leave a review is a direct write-review URL, and only when we have the place id.
+    review_bits = []
     if store.get("reviews") and store.get("mapsPlaceId"):
-        reviews_html = ('<br><a href="https://search.google.com/local/reviews?placeid=' + store["mapsPlaceId"]
-                        + '" target="_blank" rel="noopener" style="font-weight:400">Read our Google reviews</a>')
+        review_bits.append(
+            '<a href="https://search.google.com/local/reviews?placeid=' + html.escape(store["mapsPlaceId"], quote=True)
+            + '" target="_blank" rel="noopener">Read our Google reviews</a>')
+    if store.get("mapsPlaceId"):
+        review_bits.append(
+            '<a href="https://search.google.com/local/writereview?placeid=' + html.escape(store["mapsPlaceId"], quote=True)
+            + '" target="_blank" rel="noopener">Leave a review</a>')
+    reviews_html = ('<br><span class="review-links">' + "".join(review_bits) + "</span>") if review_bits else ""
+
+    # Phone-only shortcuts. Call is omitted when the store has no number on file.
+    store_name = f"{BRAND} #{store['num']}"
+    call_btn = (
+        f'<a class="btn btn-ghost" href="tel:{tel}" aria-label="Call {store_name}">Call</a>'
+        if store.get("phone") else "")
+    sticky_html = (
+        f'<nav class="store-actions" aria-label="Quick actions for {store_name}">'
+        f'<a class="btn btn-primary" href="{maps_href}" target="_blank" rel="noopener" '
+        f'aria-label="Directions to {store_name}">Directions</a>'
+        f'{call_btn}</nav>')
 
     body = f'''{TOPBAR}
 
@@ -277,7 +306,7 @@ def location_page(store, data, css):
 {reviews_html}
 </address>
 <div class="cta-row">
-<a class="btn btn-primary" href="{maps}" target="_blank" rel="noopener">Get directions</a>
+<a class="btn btn-primary" href="{maps_href}" target="_blank" rel="noopener">Get directions</a>
 <a class="btn btn-ghost" href="/#locations">All {BRAND} locations</a>
 </div></div></section>
 
@@ -288,11 +317,11 @@ def location_page(store, data, css):
 <section class="sec" style="padding-bottom:0"><div class="wrap">
 <h2 class="display" style="font-size:var(--step-2);margin-bottom:1rem">Find us</h2>
 <div class="map-frame">
-<iframe src="{embed}" title="Map showing {BRAND} #{store['num']} at {store['street']}, {city}"
+<iframe src="{embed_src}" title="Map showing {BRAND} #{store['num']} at {store['street']}, {city}"
  loading="lazy" referrerpolicy="no-referrer-when-downgrade"
  allowfullscreen></iframe>
 </div>
-<p style="margin-top:.9rem"><a class="btn btn-ghost" href="{maps}" target="_blank" rel="noopener">Open in Google Maps</a></p>
+<p style="margin-top:.9rem"><a class="btn btn-ghost" href="{maps_href}" target="_blank" rel="noopener">Open in Google Maps</a></p>
 </div></section>
 
 {gallery_html}
@@ -312,11 +341,34 @@ def location_page(store, data, css):
 <footer class="site-foot"><div class="wrap">
 <p><a href="/">&larr; All {BRAND} locations</a></p>
 <p>{BRAND} Investments LLC &middot; Texas &middot; <a href="mailto:Admin@bodegahtx.com">Admin@bodegahtx.com</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/accessibility/">Accessibility</a></p>
-</div></footer>'''
+</div></footer>
+{sticky_html}'''
 
     page_css = (layout.TRUCK_CSS +
                 ".faq{margin:0;max-width:70ch}.faq dt{font-weight:700;margin-top:1.1rem}"
-                ".faq dd{margin:.25rem 0 0;line-height:1.55}")
+                ".faq dd{margin:.25rem 0 0;line-height:1.55}"
+                ".review-links{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.15rem 1rem;font-weight:400}"
+                ".review-links a{font-weight:400}"
+                # Sticky Call / Directions bar: phones only. Desktop keeps the in-page CTAs.
+                ".store-actions{display:none}"
+                # Deep Roast ring: the shared button ring is Fuel orange, which disappears on the orange Directions button.
+                ".store-actions .btn:focus-visible{outline:3px solid var(--text);outline-offset:3px}"
+                "@media (max-width:820px){"
+                ".store-actions{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;"
+                "gap:.6rem;align-items:stretch;"
+                "padding:.7rem clamp(1.1rem,4vw,2.5rem) calc(.7rem + env(safe-area-inset-bottom,0px));"
+                "background:color-mix(in srgb,var(--bg) 94%,transparent);"
+                "backdrop-filter:blur(10px);border-top:1px solid var(--rule);"
+                "box-shadow:0 -8px 24px rgba(59,0,0,.08)}"
+                ".store-actions .btn{flex:1;justify-content:center;min-height:48px;padding:.85rem .6rem}"
+                # Room so the bar never covers the footer or the last lines of the page.
+                "body:has(.store-actions){padding-bottom:calc(5.6rem + env(safe-area-inset-bottom,0px))}"
+                "body:has(.store-actions) a:focus-visible,"
+                "body:has(.store-actions) button:focus-visible,"
+                "body:has(.store-actions) summary:focus-visible,"
+                "body:has(.store-actions) iframe:focus-visible{"
+                "scroll-margin-bottom:calc(6.2rem + env(safe-area-inset-bottom,0px))}"
+                "}")
     return (head(title, desc, canonical, f"<style>{css}{page_css}</style>\n{schema}", lead)
             + body + "\n</body>\n</html>\n")
 
