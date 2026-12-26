@@ -264,7 +264,7 @@ def location_page(store, data, css):
 
     body = f'''{TOPBAR}
 
-<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
+<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(7rem,13vw,9rem)">
 <p class="label">{BRAND} #{store['num']} &middot; {city}</p>
 <h1 class="shout" style="font-size:var(--step-3)">{h1}</h1>
 <p class="lede">{store['blurb']}</p>
@@ -413,7 +413,7 @@ def ethanol_page(data, css):
 
     body = f'''{TOPBAR}
 
-<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
+<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(7rem,13vw,9rem)">
 <p class="label">Non-ethanol {octane} &middot; {where}</p>
 <h1 class="shout" style="font-size:var(--step-3)">Ethanol-free gas in {" &amp; ".join(dict.fromkeys(s["locality"] for s in stores))}</h1>
 <p class="lede">Non-ethanol {octane} at the pump{", 24 hours a day," if all(s.get("open24") for s in stores) else ""} at {BRAND} #{", #".join(s["num"] for s in stores)}. It&rsquo;s the fill-up boaters, mower crews and classic-car owners plan their trip around.</p>

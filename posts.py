@@ -212,7 +212,7 @@ def post_page(post, data, css, head, origin, brand, email):
 
     noindex = '<meta name="robots" content="noindex">\n' if post["draft"] else ""
     body = f'''{TOPBAR}
-<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
+<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(7rem,13vw,9rem)">
 <p class="label"><a href="/guides/">Guides</a></p>
 <h1 class="shout" style="font-size:var(--step-3)">{html.escape(post["title"])}</h1>
 <p class="post-meta">{"DRAFT &middot; " if post["draft"] else ""}<time datetime="{post["date"]}">{_nice_date(post["date"])}</time></p>
@@ -239,7 +239,7 @@ def index_page(posts, css, head, origin, brand, email):
         f'<p class="post-meta"><time datetime="{p["date"]}">{_nice_date(p["date"])}</time>'
         f'{" &middot; DRAFT" if p["draft"] else ""}</p></li>' for p in posts)
     body = f'''{TOPBAR}
-<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(5rem,9vw,7rem)">
+<main id="main" tabindex="-1"><section class="hero"><div class="wrap hero-in" style="padding-top:clamp(7rem,13vw,9rem)">
 <p class="label">{brand} guides</p>
 <h1 class="shout" style="font-size:var(--step-3)">Fuel, food &amp; the road</h1>
 <p class="lede">Straight answers from the people who run {brand} stores across Texas.</p>
