@@ -15,6 +15,13 @@ from urllib.parse import quote
 
 DASH = "—"   # an octane of "—" in the data means the grade has none
 
+# Brand typefaces. build.head() puts these on every page, so no page can miss them.
+FONTS = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,400..800'
+    '&amp;family=Archivo+Black&amp;family=Fraunces:opsz,wght@9..144,400..700&amp;display=swap">\n')
+
 MENU_LINKS = [
     ("#locations", "Locations"), ("#prices", "Today&rsquo;s prices"), ("#fuel", "Fuel"),
     ("#breakfast", "Breakfast"), ("#coffee", "Bo&rsquo;s Coffee"), ("#bo", "Meet Bo"),

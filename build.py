@@ -91,7 +91,7 @@ def head(title, desc, canonical, extra="", photo=None):
         f'<meta property="og:title" content="{html.escape(title)}">\n'
         f'<meta property="og:description" content="{html.escape(desc)}">\n'
         f'<meta property="og:url" content="{canonical}">\n'
-        + share_tags(photo) + extra + '\n</head>\n<body>\n'
+        + share_tags(photo) + layout.FONTS + extra + '\n</head>\n<body>\n'
         # First thing a keyboard reaches on every page; hidden until focused.
         '<a class="skip-link" href="#main">Skip to main content</a>\n'
     )
